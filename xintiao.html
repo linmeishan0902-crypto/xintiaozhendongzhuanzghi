@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>凝时 - 同频感应</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #heart { 
+            width: 200px; height: 200px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.8), transparent);
+            filter: blur(20px); transition: transform 0.1s, background 0.5s;
+            cursor: pointer;
+        }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="heart"></div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const heart = document.getElementById('heart');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+
+        let ripples = [];
+        let intensity = 0; // 心跳强度
+
+        document.addEventListener('touchstart', (e) => {
+            let x = e.touches[0].clientX; let y = e.touches[0].clientY;
+            ripples.push({x, y, r: 0, alpha: 1});
+            
+            // 震动与心脏反馈
+            if(window.navigator.vibrate) window.navigator.vibrate(30);
+            heart.style.transform = "scale(1.2)";
+            setTimeout(() => heart.style.transform = "scale(1)", 100);
+            
+            // 增加强度，改变颜色（从蓝到红）
+            intensity = Math.min(intensity + 10, 100);
+            heart.style.background = `radial-gradient(circle, rgba(${intensity * 2}, ${200 - intensity}, 255, 0.8), transparent)`;
+        });
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ripples.forEach((r, i) => {
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 210, 255, ${r.alpha})`;
+                ctx.lineWidth = 2; ctx.stroke();
+                r.r += 4; r.alpha -= 0.02;
+                if(r.alpha <= 0) ripples.splice(i, 1);
+            });
+            // 自动降温回蓝
+            if(intensity > 0) intensity -= 0.1;
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
